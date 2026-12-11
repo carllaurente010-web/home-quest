@@ -44,8 +44,9 @@ function resourceProfile(b){
  return {pop,food,wood,stone,gold,foodRate,foodReserve,safeFood,buildings:b?.buildings||{},total:sumBuildings(b),housing:3+2*num(b?.buildings?.hut)+4*num(b?.buildings?.hall)};
 }
 function costsFrom(text){
- const out={};const re=/(\d+(?:\.\d+)?)\s*(wood|food|stone|gold|coins?)/ig;let m;
- while((m=re.exec(text))){let k=m[2].toLowerCase();if(k==="coins"||k==="coin")k="gold";out[k]=(out[k]||0)+Number(m[1])}
+ const out={},source=String(text||"").split(/\b(?:reward|receive|prize|earn|gain)\b/i)[0];
+ const re=/(\d+(?:\.\d+)?)\s*(wood|food|stone|gold|coins?)/ig;let m;
+ while((m=re.exec(source))){let k=m[2].toLowerCase();if(k==="coins"||k==="coin")k="gold";out[k]=(out[k]||0)+Number(m[1])}
  return out;
 }
 function canAfford(cost,p){return Object.entries(cost).every(([k,v])=>num(p[k])>=v)}
