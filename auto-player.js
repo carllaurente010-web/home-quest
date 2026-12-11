@@ -21,7 +21,7 @@ const modules=[
  {name:"Royal administration",root:"#hv-royal-admin",tabs:"#hv-royal-admin [data-ra-tab]",tabRoot:"#hv-royal-admin .ra-tabs",content:"#hv-royal-admin .ra-body",tabAttr:"data-ra-tab",actions:"#hv-royal-admin .ra-body button:not(:disabled)",priority:4},
  {name:"Caravan trade",root:"#hv-caravan-trade",tabs:"#hv-caravan-trade [data-ct-tab]",tabRoot:"#hv-caravan-trade .ct-tabs",content:"#hv-caravan-trade .ct-body",tabAttr:"data-ct-tab",actions:"#hv-caravan-trade .ct-body button:not(:disabled)",priority:5},
  {name:"Naturalist circle",root:"#hv-naturalist-atlas",tabs:"#hv-naturalist-atlas [data-na-tab]",tabRoot:"#hv-naturalist-atlas .na-tabs",content:"#hv-naturalist-atlas .na-body",tabAttr:"data-na-tab",actions:"#hv-naturalist-atlas .na-body button:not(:disabled)",priority:6},
- {name:"Crafting guild",root:"#hv-crafting-guild",tabs:"#hv-crafting-guild [data-tab]",tabRoot:"#hv-crafting-guild .cg-tabs",content:"#hv-crafting-guild .cg-content",tabAttr:"data-tab",actions:"#hv-crafting-guild button:not(:disabled)",priority:7},
+ {name:"Crafting guild",root:"#hv-crafting-guild",tabs:"#hv-crafting-guild [data-tab]",tabRoot:"#hv-crafting-guild .cg-tabs",content:"#hv-crafting-guild .cg-body",tabAttr:"data-tab",actions:"#hv-crafting-guild .cg-body button:not(:disabled)",priority:7},
  {name:"Civic almanac",root:"#hv-civic-almanac",tabs:"#hv-civic-almanac [data-ca-tab]",tabRoot:"#hv-civic-almanac .ca-tabs",content:"#hv-civic-almanac .ca-content",tabAttr:"data-ca-tab",actions:"#hv-civic-almanac .ca-content button:not(:disabled)",priority:8}
 ];
 const mainTabs=["build","people","journey","tasks"];
@@ -132,7 +132,7 @@ function doCandidate(c){
 function candidate(module,selector,label,score,extra={}){return {module,selector,label,score,...extra}}
 function coreCandidates(p){
  const b=getBase();if(!b)return [];
- const out=[];
+ const out=[],original=activeTab("#tabs");
  const buildTab=()=>openTab("#tabs [data-tab]","build");
  buildTab();
  const buildButtons=[...document.querySelectorAll('#tabcontent [data-build]:not(:disabled)')];
@@ -160,17 +160,17 @@ function coreCandidates(p){
  }
  openTab("#tabs [data-tab]","people");
  const invite=$("#tabcontent #invite");
- if(invite&&!invite.disabled&&p.food>p.safeFood&&p.pop<p.housing)out.push(candidate("Core","#tabcontent #invite","Invite a family",p.pop<6?34:16,{module:"Core"}));
+ if(invite&&!invite.disabled&&p.food>p.safeFood&&p.pop<p.housing)out.push(candidate("Core","#tabcontent #invite","Invite a family",p.pop<6?34:16,{module:"Core",tab:"people",tabSelector:"#tabs [data-tab]"}));
  openTab("#tabs [data-tab]","journey");
  const trips=[...document.querySelectorAll("#tabcontent [data-trip]:not(:disabled)")];
  for(const el of trips){
   const key=el.dataset.trip,threshold=key==="meadow"?p.safeFood+5:p.safeFood+22;
   if(p.food<threshold)continue;
   const reward=key==="quarry"?(p.stone<45?35:15):key==="woods"?(p.wood<70?30:12):p.gold<35?26:14;
-  out.push(candidate("Core",'#tabcontent [data-trip="'+key+'"]',"Explore "+key,reward,{module:"Core"}));
+  out.push(candidate("Core",'#tabcontent [data-trip="'+key+'"]',"Explore "+key,reward,{module:"Core",tab:"journey",tabSelector:"#tabs [data-tab]"}));
  }
  openTab("#tabs [data-tab]","tasks");
- for(const el of document.querySelectorAll('#tabcontent [data-task]:not(:disabled)'))out.push(candidate("Core",'#tabcontent [data-task="'+el.dataset.task+'"]',"Claim milestone",88,{module:"Core"}));
+ for(const el of document.querySelectorAll('#tabcontent [data-task]:not(:disabled)'))out.push(candidate("Core",'#tabcontent [data-task="'+el.dataset.task+'"]',"Claim milestone",88,{module:"Core",tab:"tasks",tabSelector:"#tabs [data-tab]"}));
  if(original)openTab("#tabs [data-tab]",original);
  return out;
 }
