@@ -4,7 +4,11 @@ const projectActions=["restore","repair","protect","reopen","map","supply","impr
 const projectPlaces=["North Orchard","Stone Bridge","River Meadow","Cedar Ridge","Old Mill","Moonlit Pond","Western Trail","Highland Pasture","Amber Fields","Mossy Ruins","Southern Grove","Hidden Spring","Willowbank","Fernwood","Silver Creek","Lantern Hill","Cedar Hollow","Miller's Crossing"];
 P.forEach((p,i)=>{const action=projectActions[(i*7+p.id)%projectActions.length],place=projectPlaces[(i*5+p.id)%projectPlaces.length];p.title=action[0].toUpperCase()+action.slice(1)+" "+place;p.description="The residents of "+place+" need help to "+action+" a shared landmark. Gather the requested supplies, coordinate the work and leave the route safer for the next traveler.";});
 const $=id=>document.getElementById(id),read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-let s=read(K)||{research:{},jobs:{farmer:0,forester:0,miner:0,merchant:0},animals:{chicken:0,goat:0,cow:0},contracts:[],done:[],policies:{},upgrades:{},week:1,log:[],crafted:0};
+const defaults={research:{},jobs:{farmer:0,forester:0,miner:0,merchant:0},animals:{chicken:0,goat:0,cow:0},contracts:[],done:[],policies:{},upgrades:{},week:1,log:[],crafted:0},stored=read(K);
+let s={...defaults,...(stored&&typeof stored==="object"?stored:{})};
+for(const k of ["research","jobs","animals","policies","upgrades"])s[k]=s[k]&&typeof s[k]==="object"?s[k]:{};
+for(const k of ["contracts","done","log"])s[k]=Array.isArray(s[k])?s[k]:[];
+s.week=Math.max(1,Number(s.week)||1);s.crafted=Math.max(0,Number(s.crafted)||0);
 const seasons=["Spring","Summer","Autumn","Winter"],labels={wood:"Wood",food:"Food",stone:"Stone",gold:"Coins"};
 const tech=[["tools","Better Tools",{wood:30,stone:15}],["crops","Crop Rotation",{wood:25,food:30}],["trade","Trade Routes",{wood:35,stone:20,gold:10}],["care","Animal Care",{wood:25,food:25}],["masonry","Stonecraft",{wood:30,stone:40}],["archive","Village Archive",{wood:60,stone:35,gold:25}]];
 const recipes=[["planks","Cut Planks",{wood:12},{wood:18}],["blocks","Dressed Stone",{stone:14},{stone:20}],["rations","Trail Rations",{food:15,wood:3},{food:23}],["crates","Market Crates",{wood:20,stone:4},{gold:15}],["toolkit","Tool Kits",{wood:18,stone:12},{gold:20}],["winter","Winter Stores",{food:35,wood:10},{food:52}],["fine","Fine Trade Goods",{wood:25,stone:20,food:10},{gold:45}]];
@@ -12,7 +16,7 @@ const jobs=[["farmer","Farmer",{food:15}],["forester","Forester",{wood:15}],["mi
 const animals=[["chicken","Chickens","🐔",{wood:20,food:15},3],["goat","Goats","🐐",{wood:35,food:20},5],["cow","Cows","🐄",{wood:55,food:35,stone:12},8]];
 const policies=[["market","Open Market Day",{gold:18}],["meals","Shared Meals",{food:24}],["forest","Forest Stewardship",{wood:18}],["reserve","Winter Reserve",{food:35,wood:10}]];
 const buildings=[["hut","Pioneer Hut",{wood:35,stone:10}],["woodcutter","Lumber Camp",{wood:45,stone:12}],["farm","Small Farm",{wood:35,stone:15}],["quarry","Stone Quarry",{wood:40,stone:25}],["market","Trading Post",{wood:55,stone:25,gold:12}]];
-function base(){return read(B)}function save(){localStorage.setItem(K,JSON.stringify(s))}
+function base(){return window.HearthvaleGame?.getState?.()||read(B)}function save(){try{localStorage.setItem(K,JSON.stringify(s));return true}catch(e){return false}}
 function can(c){let b=base();return !!b&&Object.entries(c).every(([k,v])=>(b[k]||0)>=v)}
 function pay(c){return window.HearthvaleGame?.spend?.(c)||false}
 function gain(c){if(!c||typeof c!=="object")return;const resources={};let happiness=0;for(const[k,v]of Object.entries(c)){if(k==="happy")happiness=Number(v)||0;else resources[k]=v}if(Object.keys(resources).length)window.HearthvaleGame?.earn?.(resources);if(happiness){const b=base();if(b){b.happy=Math.max(0,Math.min(100,(b.happy||0)+happiness));window.HearthvaleGame.save()}}}
