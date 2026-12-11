@@ -39,7 +39,7 @@ function activeTab(selector){const b=$(selector+" .active");return b?(b.dataset.
 function tabValue(el){return el.dataset.tab??el.dataset.lw??el.dataset.raTab??el.dataset.ctTab??el.dataset.naTab??el.dataset.caTab??null}
 function resourceProfile(b){
  const pop=Math.max(1,num(b?.pop,1)),food=Math.max(0,num(b?.food)),wood=Math.max(0,num(b?.wood)),stone=Math.max(0,num(b?.stone)),gold=Math.max(0,num(b?.gold));
- const foodRate=num(b?.production?.food,num(b?.rates?.food,0));
+ const foodRate=Math.max(0,num(b?.buildings?.farm));
  const foodReserve=Math.max(30,pop*9),safeFood=Math.max(42,pop*13);
  return {pop,food,wood,stone,gold,foodRate,foodReserve,safeFood,buildings:b?.buildings||{},total:sumBuildings(b),housing:3+2*num(b?.buildings?.hut)+4*num(b?.buildings?.hall)};
 }
@@ -116,7 +116,7 @@ function scanModule(m,p){
  return found;
 }
 function doCandidate(c){
- if(c.module==="Core")return click($(c.selector));
+ if(c.module==="Core"){const before=activeTab("#tabs");if(c.tabSelector&&c.tab)openTab(c.tabSelector,c.tab);const ok=click($(c.selector));if(before&&before!==c.tab)openTab(c.tabSelector,before);return ok;}
  if(c.module==="Yearbook")return click($(c.selector));
  if(c.module==="Chronicle")return click($(c.selector));
  const m=modules.find(x=>x.name===c.module);if(!m)return false;
@@ -136,9 +136,11 @@ function coreCandidates(p){
  const buildTab=()=>openTab("#tabs [data-tab]","build");
  buildTab();
  const buildButtons=[...document.querySelectorAll('#tabcontent [data-build]:not(:disabled)')];
- const needsFood=p.food<p.foodReserve||num(b?.production?.food,num(b?.rates?.food,0))<Math.max(1,p.pop*.25);
+ const needsFood=p.food<p.foodReserve||p.foodRate<Math.max(1,Math.ceil(p.pop/4));
+ const caps={hut:3,woodcutter:4,farm:5,quarry:3,well:1,market:2,watch:1,hall:2};
  for(const el of buildButtons){
   const k=el.dataset.build,n=num(p.buildings[k]),label=el.closest(".row")?.innerText||el.innerText;
+  if(n>=(caps[k]??1))continue;
   let score=15;
   if(k==="farm")score+=needsFood?72:8;
   if(k==="woodcutter")score+=p.wood<35?55: p.wood<80?25:5;
@@ -169,7 +171,6 @@ function coreCandidates(p){
  }
  openTab("#tabs [data-tab]","tasks");
  for(const el of document.querySelectorAll('#tabcontent [data-task]:not(:disabled)'))out.push(candidate("Core",'#tabcontent [data-task="'+el.dataset.task+'"]',"Claim milestone",88,{module:"Core"}));
- const original=activeTab("#tabs");
  if(original)openTab("#tabs [data-tab]",original);
  return out;
 }
