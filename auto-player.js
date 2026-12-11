@@ -1,8 +1,9 @@
 (()=>{"use strict";
 const KEY="hearthvale_auto_player_v1";
 const $=s=>document.querySelector(s);
-const read=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{enabled:false,speed:1800,actions:0}}catch(e){return{enabled:false,speed:1800,actions:0}}};
+const read=()=>{const fallback={enabled:false,speed:1800,actions:0};try{const v=JSON.parse(localStorage.getItem(KEY));return {...fallback,...(v&&typeof v==="object"?v:{})}}catch(e){return fallback}};
 let state=read(),timer=null,step=0,last="Ready when you are";
+state.enabled=state.enabled===true;state.speed=[3000,1800,900].includes(Number(state.speed))?Number(state.speed):1800;state.actions=Math.max(0,Math.floor(Number(state.actions)||0));
 const plan=[
  ["Build",()=>baseBuild()],
  ["People",()=>basePeople()],
@@ -25,8 +26,8 @@ const plan=[
  ["Festivals",()=>village("festival")],
  ["Village policies",()=>village("council")]
 ];
-function persist(){localStorage.setItem(KEY,JSON.stringify(state))}
-function click(el){if(!el||el.disabled)return false;el.click();state.actions++;return true}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){last="Auto Player settings could not be saved";return false}}
+function click(el){if(!el||el.disabled||!el.isConnected)return false;el.click();state.actions++;return true}
 function tab(selector){let b=$(selector);if(b)b.click();return !!b}
 function base(){return window.HearthvaleGame?.getState?.()||null}
 function baseBuild(){
@@ -108,8 +109,8 @@ function village(name){
 function update(){
  if(!state.enabled)return;
  let name=plan[step%plan.length][0],fn=plan[step%plan.length][1];step++;
- let did=false;try{did=fn()}catch(e){last="Paused a step after a feature error: "+e.message}
- if(!did)last="Checked "+name+" · waiting for enough supplies or an available action";
+ let did=false;try{did=fn()}catch(e){last="Feature check failed in "+name+": "+String(e.message||e).slice(0,100)}
+ if(!did)last="Checked "+name+" · no affordable action is available";
  persist();paint()
 }
 function start(){if(timer)clearInterval(timer);state.enabled=true;persist();timer=setInterval(update,Number(state.speed)||1800);paint()}
