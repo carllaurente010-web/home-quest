@@ -104,7 +104,9 @@ function scanModule(m,p){
   for(const b of buttons){
    const label=(b.textContent||"").replace(/\s+/g," ").trim();if(!label)continue;
    const a=attrFor(b);if(a.name==="text"&&label.length>100)continue;
-   let score=scoreText(label,{p});
+   const card=b.closest("article,.hx-card,.lw-card,.card,.ra-contract,.ra-project,.ct-contract,.ct-detail,.na-card,.cg-card,.ca-card");
+   const contextText=card?.innerText||label;
+   let score=scoreText(contextText,{p});
    if(!Number.isFinite(score)||score<0)continue;
    if(a.name==="data-ct-select")score-=25;
    if(a.name==="data-ra-project"||a.name==="data-ra-contribute")score+=3;
