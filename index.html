@@ -83,6 +83,7 @@ function costText(c){return Object.entries(c).map(([k,v])=>v+' '+k).join(' · ')
 function can(c){return Object.entries(c).every(([k,v])=>s[k]>=v)}
 function pay(c){Object.entries(c).forEach(([k,v])=>s[k]-=v)}
 function add(k,n){s[k]=Math.max(0,(s[k]||0)+n)}
+window.HearthvaleGame={getState:()=>s,spend:c=>{if(!can(c))return false;pay(c);save();renderResources();return true},earn:o=>{Object.entries(o).forEach(([k,v])=>add(k,v));save();renderResources();return true}};
 function housing(){return 3+Object.entries(defs).reduce((a,[k,d])=>a+(d.pop||0)*count(k),0)}
 function rate(k){return Object.entries(defs).reduce((a,[id,d])=>a+(d.rate?.[k]||0)*count(id),0)}
 function renderResources(){$('resources').innerHTML=[['🪵','Wood','wood'],['🥕','Food','food'],['🪨','Stone','stone'],['🪙','Coins','gold'],['👥','People','pop']].map(([i,n,k])=>'<div class="resource"><span>'+i+' '+n+'</span><strong>'+fmt(s[k])+'</strong><span>'+(k==='pop'?'of '+housing()+' beds': '+'+rate(k)+'/tick')+'</span></div>').join('')}
