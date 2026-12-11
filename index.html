@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#18251f"><title>Hearthvale — Frontier Settlement</title>
+<style>
+:root{--bg:#111b18;--panel:#1b2923;--panel2:#24352d;--line:#3b5145;--text:#f2ead8;--muted:#b2bda9;--gold:#e8bd68;--green:#91b77c;--red:#d77e69}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#263b30 0,#111b18 60%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:#30483a;color:var(--text);min-height:42px}button:disabled{opacity:.4;cursor:not-allowed}button:not(:disabled):active{transform:translateY(1px)}.wrap{max-width:1150px;margin:auto;padding:16px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;gap:12px;align-items:center}.crest{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#d5ad5f,#6c8a5c);display:grid;place-items:center;font-size:25px;color:#17231b}.brand h1{font-family:Georgia,serif;margin:0;font-size:25px;letter-spacing:.4px}.sub{color:var(--muted);font-size:12px}.save{font-size:12px;color:var(--green)}.resources{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}.resource,.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:12px}.resource strong{display:block;font-size:19px}.resource span{font-size:12px;color:var(--muted)}.layout{display:grid;grid-template-columns:1.3fr .9fr;gap:14px}.panel{background:rgba(27,41,35,.94);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:14px}.panel h2{font:20px Georgia,serif;margin:0 0 12px}.land{min-height:250px;position:relative;overflow:hidden;border-radius:13px;border:1px solid #536b4b;background:linear-gradient(180deg,#7a9b69 0 18%,#557b50 18% 54%,#385d42 54% 100%);padding:14px}.land:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 20% 20%,#d4d49b55,transparent 35%),radial-gradient(ellipse at 80% 70%,#142e2255,transparent 35%);pointer-events:none}.landtitle{position:relative;font:18px Georgia,serif;text-shadow:0 2px 4px #243326}.village{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:22px}.plot{min-height:76px;border:1px solid #a6b78b88;border-radius:10px;background:#253b2c99;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:12px}.plot b{font-size:24px}.plot small{color:#e0e6c9}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}.tabs button{background:#1b2923}.tabs button.active{background:#a47b3e;border-color:#e4bf76;color:#fff}.list{display:grid;gap:9px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#192720;border:1px solid #34483c;border-radius:11px;padding:10px}.row p{margin:3px 0 0;color:var(--muted);font-size:12px}.row .info{min-width:0}.row button{white-space:nowrap}.muted{color:var(--muted)}.bar{height:7px;background:#101a15;border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--green)}.log{height:125px;overflow:auto;font-size:12px;color:var(--muted);display:flex;flex-direction:column-reverse;gap:5px}.log div{border-bottom:1px solid #34483c;padding:4px 0}.footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:11px;padding:8px}.notice{color:var(--gold);font-size:12px;margin-top:8px}.empty{padding:22px;text-align:center;color:var(--muted)}@media(max-width:760px){.layout{grid-template-columns:1fr}.resources{grid-template-columns:repeat(3,1fr)}.resource strong{font-size:17px}.wrap{padding:11px}.brand h1{font-size:22px}}@media(max-width:380px){.resources{grid-template-columns:repeat(2,1fr)}.row{align-items:flex-start;flex-direction:column}.row button{width:100%}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="brand"><div class="crest">⌂</div><div><h1>Hearthvale</h1><div class="sub">A quiet frontier • Build a home beyond the old road</div></div></div><div><div id="day" class="save">Day 1 • Settlement founded</div><div class="sub">Autosaving locally</div></div></header>
+<section class="resources" id="resources"></section>
+<div class="layout"><section>
+<div class="panel"><h2>Your settlement</h2><div class="land"><div class="landtitle">🌲 The Greenwild Clearing</div><div class="village" id="village"></div></div><div class="notice" id="status">Your first morning in the clearing. Make this place a home.</div></div>
+<div class="panel"><div class="tabs" id="tabs"><button class="active" data-tab="build">Build</button><button data-tab="people">People</button><button data-tab="journey">Journey</button><button data-tab="tasks">Milestones</button></div><div id="tabcontent"></div></div>
+</section><aside>
+<div class="panel"><h2>Gather supplies</h2><div class="list" id="gather"></div></div>
+<div class="panel"><h2>Settlement report</h2><div id="report"></div></div>
+<div class="panel"><h2>Town journal</h2><div class="log" id="log"></div></div>
+<div class="panel"><button id="save" style="width:100%">Save game</button><button id="reset" style="width:100%;margin-top:7px;background:#56352f">Reset settlement</button><div class="notice">Progress is stored in this browser on this device.</div></div>
+</aside></div><div class="footer"><span>Hearthvale • Frontier Builder</span><span>Made for small screens and offline play</span></div></main>
+<script>
+(function(){
+const KEY='hearthvale_save_v1';
+const defs={
+hut:{name:'Pioneer Hut',icon:'🛖',cost:{wood:25},desc:'A warm place for 2 more settlers.',pop:2,rate:{}},
+woodcutter:{name:'Lumber Camp',icon:'🪓',cost:{wood:35,food:10},desc:'Produces 1 wood every 8 seconds.',rate:{wood:1}},
+farm:{name:'Small Farm',icon:'🌾',cost:{wood:30,stone:8},desc:'Produces 1 food every 7 seconds.',rate:{food:1}},
+quarry:{name:'Stone Quarry',icon:'⛏️',cost:{wood:40,food:12},desc:'Produces 1 stone every 10 seconds.',rate:{stone:1}},
+well:{name:'Village Well',icon:'💧',cost:{wood:22,stone:12},desc:'Keeps the settlement healthy. Adds 1 happiness.',happy:1},
+market:{name:'Trading Post',icon:'🏚️',cost:{wood:65,stone:30},desc:'A small place to trade. Produces 1 coin every 12 seconds.',rate:{gold:1}},
+watch:{name:'Lookout Tower',icon:'🗼',cost:{wood:75,stone:45},desc:'Protects the road and unlocks farther journeys.',guard:1},
+hall:{name:'Gathering Hall',icon:'🏛️',cost:{wood:110,stone:80,gold:25},desc:'A sign of a growing town. Adds 4 housing.',pop:4}
+};
+const fresh=()=>({day:1,wood:45,food:35,stone:12,gold:8,pop:3,happy:65,buildings:{},unlocked:0,journeys:0,tasks:[],last:Date.now(),log:['The first settlers arrive at the Greenwild Clearing.']});
+let s;try{s=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){s=fresh()}
+const $=id=>document.getElementById(id), fmt=n=>Math.floor(n).toLocaleString();
+function save(){s.last=Date.now();localStorage.setItem(KEY,JSON.stringify(s));$('day').textContent='Day '+s.day+' • '+(s.pop)+' settlers';}
+function say(t){s.log.unshift(t);s.log=s.log.slice(0,35);$('status').textContent=t;renderLog();save()}
+function count(k){return s.buildings[k]||0}
+function costText(c){return Object.entries(c).map(([k,v])=>v+' '+k).join(' · ')}
+function can(c){return Object.entries(c).every(([k,v])=>s[k]>=v)}
+function pay(c){Object.entries(c).forEach(([k,v])=>s[k]-=v)}
+function add(k,n){s[k]=Math.max(0,(s[k]||0)+n)}
+function housing(){return 3+Object.entries(defs).reduce((a,[k,d])=>a+(d.pop||0)*count(k),0)}
+function rate(k){return Object.entries(defs).reduce((a,[id,d])=>a+(d.rate?.[k]||0)*count(id),0)}
+function renderResources(){$('resources').innerHTML=[['🪵','Wood','wood'],['🥕','Food','food'],['🪨','Stone','stone'],['🪙','Coins','gold'],['👥','People','pop']].map(([i,n,k])=>'<div class="resource"><span>'+i+' '+n+'</span><strong>'+fmt(s[k])+'</strong><span>'+(k==='pop'?'of '+housing()+' beds': '+'+rate(k)+'/tick')+'</span></div>').join('')}
+function renderVillage(){const items=Object.entries(defs).filter(([k])=>count(k)>0);$('village').innerHTML=Array.from({length:9},(_,i)=>{let x=items[i];return x?'<div class="plot"><b>'+x[1].icon+'</b>'+x[1].name+'<small>Level 1 • '+count(x[0])+' built</small></div>':'<div class="plot"><b>＋</b><small>Open land</small></div>'}).join('')}
+function renderGather(){$('gather').innerHTML=[['🌲','Forage wood','wood',5,'Find branches and fallen timber'],['🥕','Gather berries','food',6,'Collect food for the settlement'],['🪨','Search the ridge','stone',3,'Look for useful stone']].map(([i,n,k,v,d])=>'<div class="row"><div class="info"><b>'+i+' '+n+'</b><p>'+d+'</p></div><button data-gather="'+k+'">+'+v+' '+k+'</button></div>').join('')}
+function renderReport(){let upkeep=s.pop*.35;let h=Math.max(0,s.happy);$('report').innerHTML='<div class="row"><div class="info"><b>Happiness</b><p>'+h+'/100 • '+(h>75?'Settlers are thriving':h>40?'The village is steady':'Morale is low')+'</p><div class="bar"><i style="width:'+h+'%"></i></div></div></div><p class="muted">Food upkeep: '+upkeep.toFixed(1)+' per tick</p><p class="muted">Housing: '+s.pop+' / '+housing()+'</p><p class="muted">Buildings: '+Object.values(s.buildings).reduce((a,b)=>a+b,0)+'</p><p class="muted">Journeys completed: '+s.journeys+'</p>'}
+function renderLog(){$('log').innerHTML=s.log.map(x=>'<div>• '+x+'</div>').join('')}
+let tab='build';
+function renderTab(){
+$('tabs').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+if(tab==='build'){$('tabcontent').innerHTML='<div class="list">'+Object.entries(defs).map(([k,d])=>'<div class="row"><div class="info"><b>'+d.icon+' '+d.name+' '+(count(k)?'×'+count(k):'')+'</b><p>'+d.desc+'</p><p>Cost: '+costText(d.cost)+'</p></div><button data-build="'+k+'" '+(!can(d.cost)?'disabled':'')+'>'+(count(k)?'Build another':'Build')+'</button></div>').join('')+'</div>'}
+if(tab==='people'){$('tabcontent').innerHTML='<div class="card"><h3>Settlers of Hearthvale</h3><p class="muted">Your people gather, build and keep the settlement alive. More homes let new families arrive.</p><p><b>'+s.pop+'</b> settlers • <b>'+housing()+'</b> beds available</p><button id="invite" '+(s.pop>=housing()||s.food<12?'disabled':'')+'>Invite a family · 12 food</button><p class="muted">Each settler consumes a little food over time. Keep farms running before expanding.</p></div>'}
+if(tab==='journey'){$('tabcontent').innerHTML='<div class="list"><div class="row"><div class="info"><b>🦌 Meadow Trail</b><p>A safe path through the nearby grasslands. Reward: food and coins.</p><p>Cost: 8 food</p></div><button data-trip="meadow" '+(s.food<8?'disabled':'')+'>Explore</button></div><div class="row"><div class="info"><b>🪨 Old Quarry Road</b><p>Abandoned carts may still hold stone and supplies.</p><p>Requires Lookout Tower • Cost: 12 food</p></div><button data-trip="quarry" '+(!count('watch')||s.food<12?'disabled':'')+'>Explore</button></div><div class="row"><div class="info"><b>🌲 Whispering Woods</b><p>A longer expedition with a chance of a rare cache.</p><p>Requires 2 buildings • Cost: 18 food</p></div><button data-trip="woods" '+(Object.values(s.buildings).reduce((a,b)=>a+b,0)<2||s.food<18?'disabled':'')+'>Explore</button></div></div>'}
+if(tab==='tasks'){let tasks=[['First shelter','Build a Pioneer Hut',count('hut')>0,'gold',10],['Fields of plenty','Build a Small Farm',count('farm')>0,'food',15],['A growing village','Reach 6 settlers',s.pop>=6,'wood',30],['Beyond the clearing','Complete 3 journeys',s.journeys>=3,'gold',25],['Stone and timber','Own 3 different building types',Object.keys(s.buildings).filter(k=>s.buildings[k]>0).length>=3,'stone',25]];$('tabcontent').innerHTML='<div class="list">'+tasks.map(([n,d,done,r,v],i)=>'<div class="row"><div class="info"><b>'+(done?'✓ ':'◻ ')+n+'</b><p>'+d+'</p></div><button data-task="'+i+'" '+(done||s.tasks.includes(i)?'disabled':'')+'>'+(s.tasks.includes(i)?'Claimed':done?'Claim '+v+' '+r:'In progress')+'</button></div>').join('')+'</div>'}
+}
+function render(){renderResources();renderVillage();renderGather();renderReport();renderLog();renderTab();save()}
+$('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderTab()}});
+$('tabcontent').addEventListener('click',e=>{
+let b=e.target.closest('button');if(!b)return;
+if(b.dataset.build){let k=b.dataset.build,d=defs[k];if(!can(d.cost))return;pay(d.cost);s.buildings[k]=(s.buildings[k]||0)+1;if(d.happy)s.happy=Math.min(100,s.happy+d.happy);say(d.name+' completed. The settlement grows.');render()}
+if(b.id==='invite'&&s.pop<housing()&&s.food>=12){s.food-=12;s.pop++;s.happy=Math.min(100,s.happy+3);say('A new family joins Hearthvale.');render()}
+if(b.dataset.trip){let t=b.dataset.trip,c=t==='meadow'?8:t==='quarry'?12:18;s.food-=c;s.journeys++;if(t==='meadow'){add('food',12);add('gold',4);say('The meadow trail was peaceful. You returned with berries and a few coins.')}else if(t==='quarry'){add('stone',15);add('gold',5);say('You found stone blocks and old trade coins along the quarry road.')}else{let bonus=Math.random()<.35;add('wood',bonus?28:16);add('gold',bonus?18:7);say(bonus?'A hidden supply cache! The expedition returns with a rare haul.':'The Whispering Woods yielded timber and a little coin.')}render()}
+if(b.dataset.task!==undefined){let i=Number(b.dataset.task),rewards=[['gold',10],['food',15],['wood',30],['gold',25],['stone',25]],r=rewards[i];if(!s.tasks.includes(i)){s.tasks.push(i);add(r[0],r[1]);say('Milestone claimed: '+r[1]+' '+r[0]+'.');render()}}
+});
+$('gather').addEventListener('click',e=>{let b=e.target.closest('[data-gather]');if(!b)return;let k=b.dataset.gather,n={wood:5,food:6,stone:3}[k];add(k,n);s.happy=Math.max(0,s.happy-.2);say('You gathered '+n+' '+k+'.');render()});
+$('save').addEventListener('click',()=>{save();$('status').textContent='Game saved. Your settlement is safe.'});
+$('reset').addEventListener('click',()=>{if(confirm('Start a new settlement? This erases the saved Hearthvale game on this browser.')){s=fresh();say('A new settlement begins.');render()}});
+function tick(){let now=Date.now();let elapsed=Math.min(5,Math.max(0,(now-s.last)/8000));if(elapsed>0){['wood','food','stone','gold'].forEach(k=>add(k,rate(k)*elapsed));add('food',-s.pop*.35*elapsed);if(s.food<0){s.food=0;s.happy=Math.max(0,s.happy-1*elapsed)}else if(s.food>10)s.happy=Math.min(100,s.happy+.08*elapsed);s.day+=elapsed/12;s.last=now;renderResources();renderReport();save()}}
+const offline=Math.min(240,Math.max(0,(Date.now()-s.last)/1000));if(offline>8){let ticks=offline/8;['wood','food','stone','gold'].forEach(k=>add(k,rate(k)*ticks));add('food',-s.pop*.35*ticks);s.day+=offline/96;s.log.unshift('While you were away, your settlement continued working.');}
+render();setInterval(tick,8000);
+})();
+</script></body></html>
