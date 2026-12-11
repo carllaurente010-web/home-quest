@@ -114,4 +114,4 @@ function tick(){let now=Date.now();let elapsed=Math.min(5,Math.max(0,(now-s.last
 const offline=Math.min(240,Math.max(0,(Date.now()-s.last)/1000));if(offline>8){let ticks=offline/8;['wood','food','stone','gold'].forEach(k=>add(k,rate(k)*ticks));add('food',-s.pop*.35*ticks);s.day+=offline/96;s.log.unshift('While you were away, your settlement continued working.');}
 render();setInterval(tick,8000);
 })();
-</script><script src="./expansion.js"></script><script src="./living-world.js"></script><script src="./mobile-ui.js"></script></body></html>
+</script><script src="./expansion.js"></script><script src="./living-world.js"></script><script src="./mobile-ui.js"></script><script src="./village-life.js"></script></body></html>
