@@ -135,7 +135,7 @@ if(b.dataset.task!==undefined){let i=Number(b.dataset.task),rewards=[['gold',10]
 });
 $('gather').addEventListener('click',e=>{let b=e.target.closest('[data-gather]');if(!b)return;let k=b.dataset.gather,n={wood:5,food:6,stone:3}[k];add(k,n);s.happy=Math.max(0,s.happy-.2);say('You gathered '+n+' '+k+'.');render()});
 $('save').addEventListener('click',()=>{save();$('status').textContent='Game saved. Your settlement is safe.'});
-$('reset').addEventListener('click',()=>{if(confirm('Start a new settlement? This erases the saved Hearthvale game on this browser.')){s=fresh();save();say('A new settlement begins.');render()}});
+$('reset').addEventListener('click',()=>{if(confirm('Start a new settlement? This erases all Hearthvale progress on this browser.')){['hearthvale_expansion_v2','hearthvale_living_world_v1','hearthvale_village_life_v1','hearthvale_auto_player_v1'].forEach(k=>localStorage.removeItem(k));s=fresh();save();location.reload()}});
 function simulate(seconds){
  const elapsed=Math.max(0,Math.min(240,seconds))/8;
  if(!elapsed)return;
