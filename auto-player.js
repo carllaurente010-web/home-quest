@@ -47,6 +47,10 @@ function costsFrom(text){
  const out={},source=String(text||"").split(/\b(?:reward|receive|prize|earn|gain)\b/i)[0];
  const re=/(\d+(?:\.\d+)?)\s*(wood|food|stone|gold|coins?)/ig;let m;
  while((m=re.exec(source))){let k=m[2].toLowerCase();if(k==="coins"||k==="coin")k="gold";out[k]=(out[k]||0)+Number(m[1])}
+ const reverse=/\b(wood|food|stone|gold)\s*(\d+(?:\.\d+)?)/ig;
+ while((m=reverse.exec(source))){const k=m[1].toLowerCase();out[k]=Math.max(out[k]||0,Number(m[2]))}
+ const icons=[["🥕","food"],["🪵","wood"],["🪨","stone"],["🪙","gold"]];
+ for(const [icon,key] of icons){const reIcon=new RegExp(icon+"\\s*(\\d+(?:\\.\\d+)?)");const hit=source.match(reIcon);if(hit)out[key]=Math.max(out[key]||0,Number(hit[1]))}
  return out;
 }
 function canAfford(cost,p){return Object.entries(cost).every(([k,v])=>num(p[k])>=v)}
