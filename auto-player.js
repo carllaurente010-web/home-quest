@@ -6,7 +6,7 @@
  Existing save key and public API are preserved.
 */
 const KEY="hearthvale_auto_player_v1", $=s=>document.querySelector(s);
-const fallback={enabled:false,speed:1800,actions:0,mode:"balanced",history:[],lastAction:"",lastAt:0,cycles:0};
+const fallback={enabled:false,speed:1800,actions:0,mode:"balanced",history:[],lastAction:"",lastAt:0,cycles:0,scanCursor:0};
 function read(){try{const x=JSON.parse(localStorage.getItem(KEY));return {...fallback,...(x&&typeof x==="object"?x:{})}}catch(e){return {...fallback}}}
 let state=read(),timer=null,last="Ready when you are",busy=false;
 state.enabled=state.enabled===true;
@@ -194,7 +194,9 @@ function chronicleCandidates(p){
 function collect(){
  const b=getBase();if(!b)return [];
  const p=resourceProfile(b),out=[...coreCandidates(p),...yearCandidates(p),...chronicleCandidates(p)];
- for(const m of modules)out.push(...scanModule(m,p));
+ const scan=modules.length?modules[Math.abs(num(state.scanCursor))%modules.length]:null;
+ state.scanCursor=(Math.abs(num(state.scanCursor))+1)%Math.max(1,modules.length);
+ if(scan)out.push(...scanModule(scan,p));
  return out.filter(x=>Number.isFinite(x.score)&&x.score>0);
 }
 function choose(candidates){
