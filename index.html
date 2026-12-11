@@ -74,16 +74,41 @@ watch:{name:'Lookout Tower',icon:'🗼',cost:{wood:75,stone:45},desc:'Protects t
 hall:{name:'Gathering Hall',icon:'🏛️',cost:{wood:110,stone:80,gold:25},desc:'A sign of a growing town. Adds 4 housing.',pop:4}
 };
 const fresh=()=>({day:1,wood:45,food:35,stone:12,gold:8,pop:3,happy:65,buildings:{},unlocked:0,journeys:0,tasks:[],last:Date.now(),log:['The first settlers arrive at the Greenwild Clearing.']});
-let s;try{s=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){s=fresh()}
+function normalizeSave(raw){
+ const base=fresh(),v=raw&&typeof raw==="object"?raw:{};
+ for(const k of ["day","wood","food","stone","gold","pop","happy","unlocked","journeys","last"]){
+  const n=Number(v[k]);base[k]=Number.isFinite(n)?n:base[k];
+ }
+ base.day=Math.max(1,base.day);base.pop=Math.max(1,Math.floor(base.pop));base.happy=Math.max(0,Math.min(100,base.happy));
+ for(const k of ["wood","food","stone","gold"])base[k]=Math.max(0,base[k]);
+ base.buildings=v.buildings&&typeof v.buildings==="object"&&!Array.isArray(v.buildings)?v.buildings:{};
+ for(const k of Object.keys(base.buildings)){const n=Number(base.buildings[k]);base.buildings[k]=Number.isFinite(n)?Math.max(0,Math.floor(n)):0}
+ base.tasks=Array.isArray(v.tasks)?v.tasks.filter(Number.isInteger):[];
+ base.log=Array.isArray(v.log)?v.log.filter(x=>typeof x==="string").slice(0,35):base.log;
+ return {...v,...base};
+}
+let s;try{s=normalizeSave(JSON.parse(localStorage.getItem(KEY)))}catch(e){s=fresh()}
 const $=id=>document.getElementById(id), fmt=n=>Math.floor(n).toLocaleString();
-function save(){s.last=Date.now();localStorage.setItem(KEY,JSON.stringify(s));$('day').textContent='Day '+s.day+' • '+(s.pop)+' settlers';}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(s));$('day').textContent='Day '+Math.floor(s.day)+' • '+s.pop+' settlers';return true}
+ catch(e){const el=$('status');if(el)el.textContent='Save failed: browser storage is full or unavailable.';return false}
+}
 function say(t){s.log.unshift(t);s.log=s.log.slice(0,35);$('status').textContent=t;renderLog();save()}
 function count(k){return s.buildings[k]||0}
 function costText(c){return Object.entries(c).map(([k,v])=>v+' '+k).join(' · ')}
-function can(c){return Object.entries(c).every(([k,v])=>s[k]>=v)}
-function pay(c){Object.entries(c).forEach(([k,v])=>s[k]-=v)}
-function add(k,n){s[k]=Math.max(0,(s[k]||0)+n)}
-window.HearthvaleGame={getState:()=>s,spend:c=>{if(!can(c))return false;pay(c);save();renderResources();return true},earn:o=>{Object.entries(o).forEach(([k,v])=>add(k,v));save();renderResources();return true}};
+function validCosts(c){return !!c&&typeof c==="object"&&!Array.isArray(c)&&Object.entries(c).every(([k,v])=>["wood","food","stone","gold"].includes(k)&&Number.isFinite(Number(v))&&Number(v)>=0)}
+function can(c){return validCosts(c)&&Object.entries(c).every(([k,v])=>s[k]>=v)}
+function pay(c){if(!can(c))return false;Object.entries(c).forEach(([k,v])=>s[k]-=Number(v));return true}
+function add(k,n){if(!["wood","food","stone","gold"].includes(k)||!Number.isFinite(Number(n)))return false;s[k]=Math.max(0,(s[k]||0)+Number(n));return true}
+function refreshEconomyUI(){if(typeof renderResources==="function")renderResources();if(typeof renderReport==="function")renderReport()}
+window.HearthvaleGame={
+ getState:()=>s,
+ spend:c=>{if(!pay(c))return false;save();refreshEconomyUI();return true},
+ earn:o=>{if(!validCosts(o))return false;Object.entries(o).forEach(([k,v])=>add(k,v));save();refreshEconomyUI();return true},
+ transact:(costs,rewards={})=>{if(!validCosts(costs)||!validCosts(rewards)||!can(costs))return false;pay(costs);Object.entries(rewards).forEach(([k,v])=>add(k,v));save();refreshEconomyUI();return true},
+ save:()=>save(),
+ version:2
+};
 function housing(){return 3+Object.entries(defs).reduce((a,[k,d])=>a+(d.pop||0)*count(k),0)}
 function rate(k){return Object.entries(defs).reduce((a,[id,d])=>a+(d.rate?.[k]||0)*count(id),0)}
 function renderResources(){$('resources').innerHTML=[['🪵','Wood','wood'],['🥕','Food','food'],['🪨','Stone','stone'],['🪙','Coins','gold'],['👥','People','pop']].map(([i,n,k])=>'<div class="resource"><span>'+i+' '+n+'</span><strong>'+fmt(s[k])+'</strong><span>'+(k==='pop'?'of '+housing()+' beds': '+'+rate(k)+'/tick')+'</span></div>').join('')}
@@ -103,16 +128,29 @@ function render(){renderResources();renderVillage();renderGather();renderReport(
 $('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;renderTab()}});
 $('tabcontent').addEventListener('click',e=>{
 let b=e.target.closest('button');if(!b)return;
-if(b.dataset.build){let k=b.dataset.build,d=defs[k];if(!can(d.cost))return;pay(d.cost);s.buildings[k]=(s.buildings[k]||0)+1;if(d.happy)s.happy=Math.min(100,s.happy+d.happy);say(d.name+' completed. The settlement grows.');render()}
-if(b.id==='invite'&&s.pop<housing()&&s.food>=12){s.food-=12;s.pop++;s.happy=Math.min(100,s.happy+3);say('A new family joins Hearthvale.');render()}
-if(b.dataset.trip){let t=b.dataset.trip,c=t==='meadow'?8:t==='quarry'?12:18;s.food-=c;s.journeys++;if(t==='meadow'){add('food',12);add('gold',4);say('The meadow trail was peaceful. You returned with berries and a few coins.')}else if(t==='quarry'){add('stone',15);add('gold',5);say('You found stone blocks and old trade coins along the quarry road.')}else{let bonus=Math.random()<.35;add('wood',bonus?28:16);add('gold',bonus?18:7);say(bonus?'A hidden supply cache! The expedition returns with a rare haul.':'The Whispering Woods yielded timber and a little coin.')}render()}
+if(b.dataset.build){let k=b.dataset.build,d=defs[k];if(!d||!can(d.cost))return;pay(d.cost);s.buildings[k]=(s.buildings[k]||0)+1;if(d.happy)s.happy=Math.min(100,s.happy+d.happy);say(d.name+' completed. The settlement grows.');render()}
+if(b.id==='invite'&&s.pop<housing()&&s.food>=12){pay({food:12});s.pop++;s.happy=Math.min(100,s.happy+3);say('A new family joins Hearthvale.');render()}
+if(b.dataset.trip){let t=b.dataset.trip,c=t==='meadow'?8:t==='quarry'?12:18;if(s.food<c)return;pay({food:c});s.journeys++;if(t==='meadow'){add('food',12);add('gold',4);say('The meadow trail was peaceful. You returned with berries and a few coins.')}else if(t==='quarry'){add('stone',15);add('gold',5);say('You found stone blocks and old trade coins along the quarry road.')}else{let bonus=Math.random()<.35;add('wood',bonus?28:16);add('gold',bonus?18:7);say(bonus?'A hidden supply cache! The expedition returns with a rare haul.':'The Whispering Woods yielded timber and a little coin.')}render()}
 if(b.dataset.task!==undefined){let i=Number(b.dataset.task),rewards=[['gold',10],['food',15],['wood',30],['gold',25],['stone',25]],r=rewards[i];if(!s.tasks.includes(i)){s.tasks.push(i);add(r[0],r[1]);say('Milestone claimed: '+r[1]+' '+r[0]+'.');render()}}
 });
 $('gather').addEventListener('click',e=>{let b=e.target.closest('[data-gather]');if(!b)return;let k=b.dataset.gather,n={wood:5,food:6,stone:3}[k];add(k,n);s.happy=Math.max(0,s.happy-.2);say('You gathered '+n+' '+k+'.');render()});
 $('save').addEventListener('click',()=>{save();$('status').textContent='Game saved. Your settlement is safe.'});
-$('reset').addEventListener('click',()=>{if(confirm('Start a new settlement? This erases the saved Hearthvale game on this browser.')){s=fresh();say('A new settlement begins.');render()}});
-function tick(){let now=Date.now();let elapsed=Math.min(5,Math.max(0,(now-s.last)/8000));if(elapsed>0){['wood','food','stone','gold'].forEach(k=>add(k,rate(k)*elapsed));add('food',-s.pop*.35*elapsed);if(s.food<0){s.food=0;s.happy=Math.max(0,s.happy-1*elapsed)}else if(s.food>10)s.happy=Math.min(100,s.happy+.08*elapsed);s.day+=elapsed/12;s.last=now;renderResources();renderReport();save()}}
-const offline=Math.min(240,Math.max(0,(Date.now()-s.last)/1000));if(offline>8){let ticks=offline/8;['wood','food','stone','gold'].forEach(k=>add(k,rate(k)*ticks));add('food',-s.pop*.35*ticks);s.day+=offline/96;s.log.unshift('While you were away, your settlement continued working.');}
+$('reset').addEventListener('click',()=>{if(confirm('Start a new settlement? This erases the saved Hearthvale game on this browser.')){s=fresh();save();say('A new settlement begins.');render()}});
+function simulate(seconds){
+ const elapsed=Math.max(0,Math.min(240,seconds))/8;
+ if(!elapsed)return;
+ for(const k of ["wood","food","stone","gold"])add(k,rate(k)*elapsed);
+ const upkeep=s.pop*.35*elapsed,available=s.food;
+ if(available>=upkeep){s.food=available-upkeep;if(s.food>10)s.happy=Math.min(100,s.happy+.08*elapsed)}
+ else{s.food=0;s.happy=Math.max(0,s.happy-Math.max(1,elapsed*.8))}
+ s.day+=elapsed/12;
+}
+function tick(){
+ const now=Date.now(),seconds=Math.max(0,Math.min(240,(now-(Number(s.last)||now))/1000));
+ if(seconds>=8){simulate(seconds);s.last=now;save();renderResources();renderReport();renderVillage()}
+}
+const offline=Math.min(240,Math.max(0,(Date.now()-(Number(s.last)||Date.now()))/1000));
+if(offline>8){simulate(offline);s.last=Date.now();s.log.unshift('While you were away, your settlement continued working.');save()}
 render();setInterval(tick,8000);
 })();
 </script><script src="./expansion.js"></script><script src="./living-world.js"></script><script src="./mobile-ui.js"></script><script src="./village-life.js"></script><script src="./auto-player.js"></script></body></html>
